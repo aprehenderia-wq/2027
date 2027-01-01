@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<!-- 3112261923 -->
+<html lang="es-CR">
+<head>
+<meta charset="utf-8">
+<title>Estrellas fugaces para el 2027</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Tocá el cielo y mirá los deseos que trae cada estrella.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Amelia te hizo una tarjeta de Año Nuevo">
+<meta property="og:description" content="Tocá el cielo y mirá los deseos que trae cada estrella.">
+<meta property="og:url" content="https://aprehenderia-wq.github.io/2027/estrellas/?v=3">
+<meta property="og:image" content="https://aprehenderia-wq.github.io/2027/estrellas/vista-previa-3.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" as="image" href="imagen/noche.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sansita+Swashed:wght@600;700&family=Sansita:wght@400;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{color-scheme:dark;position:relative;overflow:hidden;background:linear-gradient(#060d24,#0b2a4c 30%,#1d4f5e 44%,#8d7f66 53%,#1c2b22 62%,#0c1510);color:#fff3d9;font:400 18px/1.35 Sansita,Georgia,serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas,#cielo{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cielo{background:none;border:0;cursor:pointer;touch-action:manipulation}
+#cielo:focus-visible{outline:3px solid #ffd36b;outline-offset:-4px}
+h1,#deseo,#fin,#pista{position:absolute;pointer-events:none;text-align:center;text-wrap:balance;text-shadow:0 0 16px #050d22,0 1px 4px #050d22;transition:opacity .7s}
+h1,#deseo b,#fin h2{font-family:"Sansita Swashed",Georgia,serif;font-weight:700}
+h1,#deseo{top:clamp(54px,8.5vh,110px);left:26px;right:26px;margin:auto;max-width:520px}
+h1{font-size:calc(clamp(31px,min(9.2vw,5.4vh),54px)*var(--k,1));line-height:1.08}
+#deseo b{display:block;font-size:calc(clamp(26px,min(7.6vw,4.3vh),42px)*var(--k,1));line-height:1.14;margin-bottom:9px}
+h1 span{display:block;font:400 clamp(18px,.58em,25px)/1.3 Sansita,Georgia,serif;margin-top:10px}
+h1 span,#deseo span{color:#ffdc8c}
+#deseo span{display:block;font-size:calc(clamp(18px,4.9vw,23px)*var(--k,1));color:#ffdc8c}
+#fin{left:26px;right:26px;margin:auto;max-width:480px}
+#fin h2{font-size:calc(clamp(30px,min(9vw,5.2vh),48px)*var(--k,1));line-height:1.08;margin-bottom:8px}
+#fin p{font-size:calc(clamp(18px,5vw,23px)*var(--k,1))}
+#pista{left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:19px;line-height:1.2;font-weight:700}
+#pista svg{width:58px;height:58px;overflow:visible}
+#pista .onda{fill:none;stroke:#ffd36b;stroke-width:3;transform-origin:30px 30px;animation:onda 1.9s ease-out infinite}
+#pista .cara{transform-origin:30px 30px;animation:late 1.9s ease-in-out infinite}
+@keyframes onda{0%{transform:scale(.8);opacity:.95}100%{transform:scale(1.55);opacity:0}}
+@keyframes late{0%,100%{transform:scale(1)}12%{transform:scale(.9)}30%{transform:scale(1.05)}}
+#pista b{padding:7px 17px;border-radius:99px;background:#050d22d9;color:#fff3d9;text-shadow:none}
+@media(prefers-reduced-motion:reduce){#pista .onda,#pista .cara{animation:none}}
+#otra{position:absolute;white-space:nowrap;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom));min-height:46px;padding:6px 26px;border:0;border-radius:99px;background:#ffd36b;color:#0a2a33;font:700 18px Sansita,Georgia,serif;cursor:pointer;transition:opacity .8s,visibility .8s}
+#otra:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#son{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:#050d2299;color:inherit;padding:11px;cursor:pointer}
+#son svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#son:focus-visible{outline:3px solid #ffd36b}
+#son[aria-pressed=false] .on,#son[aria-pressed=true] .off{display:none}
+.no{opacity:0!important}
+button.no{visibility:hidden}
+@media(min-aspect-ratio:105/100){h1,#deseo{left:5%;right:52%}}
+@media(max-height:520px) and (min-aspect-ratio:105/100){h1,#deseo{top:24px;left:40px;right:52%}h1{font-size:30px}#deseo b{font-size:25px}#deseo span{font-size:17px}#fin h2{font-size:25px;margin-bottom:2px}#fin p{font-size:16px}#pista{font-size:16px;gap:4px}#pista svg{width:42px;height:42px}#otra{bottom:8px;left:auto;right:16px;transform:none}#fin{left:52%;right:60px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<button id="cielo" aria-label="Lanzar una estrella fugaz" aria-describedby="cuenta"></button>
+<h1 id="titulo">Esta noche las estrellas fugaces salen cuando vos querás<span>Tres toques, tres deseos.</span></h1>
+<p id="deseo" class="no" aria-live="polite"></p>
+<div id="fin" class="no" aria-hidden="true"><h2>¡Feliz Año Nuevo!</h2><p>Que todo lo bonito que nos espera en 2027 nos encuentre con salud, juntos y mirando hacia arriba.</p></div>
+<div id="pista"><svg viewBox="0 0 60 60" aria-hidden="true"><circle class="onda" cx="30" cy="30" r="27"/><g class="cara"><circle cx="30" cy="30" r="27" fill="#ffd36b"/><path d="M30 12l5.3 11.4 12.500 1.500-9.200 8.600 2.400 12.300L30 39.700l-11 6.100 2.400-12.300-9.200-8.600 12.500-1.500z" fill="#0a2038" stroke="#0a2038" stroke-width="2" stroke-linejoin="round"/></g></svg><b id="cuenta">Tocá la estrella: 1 de 3</b></div>
+<button id="otra" class="no">Verla otra vez</button>
+<button id="son" aria-label="Sonido" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 9c1.5 2 1.5 4 0 6M19 6c3 4 3 8 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+<script>
+{
+// ---------- Textos: deseo y cita con el cielo (fechas y horas de Costa Rica) ----------
+const DESEOS=[
+ ['Que nunca te falte luz, ni con quién compartirla.','19 de febrero, toda la noche: la Luna junto a Júpiter, y Marte ahí cerquita.'],
+ ['Que se te cumpla hasta lo que no te animás a pedir.','6 de mayo, de 3 a 4 de la madrugada: lluvia de estrellas fugaces.'],
+ ['Que la gente que querés te quede siempre cerquita.','24 de noviembre, al anochecer: Venus y Marte casi se tocan, al oeste.']
+];
+const PISTAS=['Tocá la estrella: 1 de 3','Tocá otra vez: 2 de 3','Tocá otra vez: 3 de 3','Tocá para ver el final'];
+
+const $=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d'),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const lim=(v,a,b)=>Math.max(a,Math.min(b,v)),suave=v=>{v=lim(v,0,1);return v*v*(3-2*v)},azar=(a,b)=>a+Math.random()*(b-a);
+const serie=s=>()=>(s=(s*16807)%2147483647)/2147483647,TAU=Math.PI*2;
+const lienzo=(w,h)=>{const k=document.createElement('canvas');k.width=Math.round(w);k.height=Math.round(h);return k};
+let W,H,D,U,fondo,fondo2,via,tierra,luna,titilan=[],fase=0,T=0,antes=0,tFase=0,fugaces=[],polvo=[],prox=1.2,brillo=0;
+
+// ---------- Pintura: una sola ilustración; las estrellas van entre el cielo y las montañas ----------
+const arte=new Image(),IW=1080,IH=1920,HOR=.515; // HOR: dónde empieza el horizonte en la pintura
+let caja={x:0,y:0,w:0,h:0},HZ=0;
+const bruma=(q,x,y,r,col,a)=>{const s=q.createRadialGradient(x,y,0,x,y,r);s.addColorStop(0,col+a);s.addColorStop(1,col+'00');q.fillStyle=s;q.fillRect(x-r,y-r,r*2,r*2)};
+function pintar(){
+ const capa=()=>{const k=lienzo(W*D,H*D),q=k.getContext('2d');q.scale(D,D);return[k,q]};
+ const ancho=W/H>1.05,e=ancho?H*1.25/IH:Math.max(W/IW,H/IH),w=IW*e,h=IH*e;
+ caja={x:(W-w)/2,y:ancho?-h*.13:-lim(h*HOR-Math.max(330,H*.42),0,Math.max(0,h-H)),w,h};HZ=caja.y+h*HOR;
+ let q,r=serie(2027);
+ [fondo,q]=capa();q.drawImage(arte,caja.x,caja.y,w,h);
+ // pantallas anchas: a los lados sigue la misma pintura, desenfocada, y los bordes se funden
+ if(caja.x>0){const n=lienzo(20,44),m=n.getContext('2d');m.imageSmoothingQuality='high';m.drawImage(arte,0,0,20,44);
+  const[k2,p]=capa();p.drawImage(arte,caja.x,caja.y,w,h);p.globalCompositeOperation='destination-in';const f=p.createLinearGradient(caja.x,0,caja.x+w,0);f.addColorStop(0,'#0000');f.addColorStop(.2,'#000');f.addColorStop(.8,'#000');f.addColorStop(1,'#0000');p.fillStyle=f;p.fillRect(0,0,W,H);
+  q.imageSmoothingQuality='high';q.drawImage(n,-W*.05,caja.y,W*1.1,h);q.fillStyle='#050d2240';q.fillRect(0,0,W,H);q.drawImage(k2,0,0,W,H)}
+ // montañas, casa y amigos otra vez, por delante de las estrellas
+ [tierra,q]=capa();q.drawImage(fondo,0,0,W,H);q.globalCompositeOperation='destination-in';let s=q.createLinearGradient(0,caja.y+h*.44,0,caja.y+h*.497);s.addColorStop(0,'#0000');s.addColorStop(1,'#000');q.fillStyle=s;q.fillRect(0,0,W,H);
+ // estrellas como toques de pincel
+ [fondo2,q]=capa();
+ const toque=(x,y,z,a,col)=>{q.globalAlpha=a;q.fillStyle=col;q.beginPath();q.ellipse(x,y,z*(1+r()*.35),z*(.75+r()*.25),r()*3,0,TAU);q.fill()};
+ for(let i=0;i<W*HZ/620;i++){const y=Math.pow(r(),1.2)*HZ,z=.35+Math.pow(r(),5)*1.5;toque(r()*W,y,z,(.3+.6*r())*(1-y/HZ*.85),['#fff3d9','#fff3d9','#cfe3f5','#ffd9b0'][r()*4|0])}
+ // Vía Láctea: se enciende con cada deseo
+ [via,q]=capa();const R=Math.hypot(W,HZ*1.3);q.save();q.translate(W*.5,HZ*.56);q.rotate(-Math.atan2(HZ*.95,W)*.92);
+ const curva=x=>Math.sin(x/R*5)*U*.05;
+ for(let i=0;i<110;i++){const x=(r()-.5)*R*1.3,z=(r()+r()-1)*U*.19,l=U*(.07+r()*.15);q.save();q.translate(x,curva(x)+z);q.scale(1.7,.75);bruma(q,0,0,l,['#5f8fc0','#c99a92','#f3dfbd','#3f7fa0'][i%4],['24','16','18','24'][i%4]);q.restore()}
+ for(let i=0;i<1700;i++){const x=(r()-.5)*R*1.3,z=(r()+r()+r()-1.5)*U*.24;toque(x,curva(x)+z,.3+r()*r()*1.05,.15+.6*r(),['#fff8e6','#ffe0b8','#cfe6ff','#ffcdb8'][r()*4|0])}
+ q.restore();q.globalAlpha=1;q.globalCompositeOperation='destination-out';s=q.createLinearGradient(0,HZ*.6,0,HZ*.97);s.addColorStop(0,'#0000');s.addColorStop(1,'#000');q.fillStyle=s;q.fillRect(0,0,W,H);
+ r=serie(77);titilan=Array.from({length:60},()=>({x:r()*W,y:Math.pow(r(),1.1)*HZ*.88,z:2.5+r()*r()*7,v:.5+r()*1.6,f:r()*6}));
+ pintarLuna();acomodar()}
+
+// Acomoda los textos según lo que miden de verdad, para que nada quede encima de nada
+const ancha=()=>W/H>1.05;
+function caber(e,fondo){let k=1;do{e.style.setProperty('--k',k);k-=.05}while(e.offsetTop+e.offsetHeight>fondo&&k>.55)}
+function acomodar(){
+ caber($('titulo'),HZ-12);caber($('deseo'),HZ-(ancha()?10:125));colocarFin();
+ const p=$('pista');p.style.top=Math.min(caja.y+caja.h*.535,H-p.offsetHeight-10)+'px';velar()}
+// Un velo del mismo cielo pintado, de bordes suaves, tapa estrellas y estelas detrás de las letras
+let velo,veloA=1;
+function velar(){
+ velo=lienzo(W*D,H*D);const q=velo.getContext('2d'),e=fase>3?null:$(fase?'deseo':'titulo');if(!e||(fase&&!e.textContent))return;
+ const z=10,m=lienzo(W/z+1,H/z+1),f=m.getContext('2d'),R=[];f.scale(1/z,1/z);f.shadowColor='#000';f.shadowBlur=3.2;f.fillStyle='#000';
+ for(const k of fase?e.children:[e]){const o=document.createRange();o.selectNodeContents(k);for(const b of o.getClientRects())R.push([b.left,b.top,b.width,b.height])}
+ if(fase)for(const[t,x,y]of letreros())R.push([x-30,y-17,60,23]);
+ for(const[x,y,w,h]of R)f.fillRect(x,y+h*.15,w,h*.7);
+ q.scale(D,D);q.imageSmoothingQuality='high';q.drawImage(m,0,0,m.width*z,m.height*z);q.globalCompositeOperation='source-in';q.drawImage(fondo,0,0,W,H)}
+
+// Luna pintada: volumen cálido, mares de bordes suaves y pinceladas
+function pintarLuna(){
+ const n=360,c=n/2,R=n*.46,r=serie(19),k=lienzo(n,n),q=k.getContext('2d');q.beginPath();q.arc(c,c,R,0,TAU);q.clip();
+ let s=q.createRadialGradient(c-R*.3,c-R*.3,R*.1,c,c,R*1.05);s.addColorStop(0,'#fff6dd');s.addColorStop(.7,'#f6e0b4');s.addColorStop(1,'#d9b98a');q.fillStyle=s;q.fillRect(0,0,n,n);
+ for(const[x,y,z]of[[-.34,-.34,.3],[.06,-.42,.2],[.34,-.18,.25],[.5,.08,.16],[-.5,.02,.28],[-.22,.3,.2],[.2,.56,.1]])for(let i=0;i<9;i++)bruma(q,c+(x+(r()-.5)*z*.9)*R,c+(y+(r()-.5)*z*.8)*R,R*z*(.5+r()*.5),'#a98d6c','34');
+ q.lineCap='round';for(let i=0;i<420;i++){const a=r()*TAU,d=Math.sqrt(r())*R,x=c+Math.cos(a)*d,y=c+Math.sin(a)*d,l=5+r()*13,b=-.5+r()*.4;q.globalAlpha=.05+r()*.09;q.strokeStyle=r()<.55?'#fffaf0':'#9c7f60';q.lineWidth=1.5+r()*3.5;q.beginPath();q.moveTo(x,y);q.lineTo(x+Math.cos(b)*l,y+Math.sin(b)*l);q.stroke()}
+ luna=k}
+
+// ---------- Luces ----------
+const punto=(col,n=96)=>{const k=lienzo(n,n),q=k.getContext('2d'),r=q.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);for(const[a,b]of col)r.addColorStop(a,b);q.fillStyle=r;q.fillRect(0,0,n,n);return k};
+const LUZ=punto([[0,'#fffdf3'],[.13,'#fff3d0'],[.24,'#ffe2a060'],[.5,'#ffd98a1c'],[1,'#ffd98a00']]);
+const ROJO=punto([[0,'#ffe3cf'],[.14,'#ff9a6e'],[.27,'#ff754f60'],[.55,'#ff754f1a'],[1,'#ff754f00']]);
+const luz=(im,x,y,z,a=1)=>{g.globalAlpha=lim(a,0,1);g.drawImage(im,x-z/2,y-z/2,z,z)};
+const CALOR=punto([[0,'#ffb64d90'],[.4,'#ff9a3d30'],[1,'#ff9a3d00']]);
+// estrella con cuatro rayitos finos
+const estrella=(im,x,y,z,a,col='#fff3d0')=>{luz(im,x,y,z,a);g.fillStyle=col;g.globalAlpha=lim(a,0,1)*.5;const l=z*.33,w=Math.max(.8,z*.026);g.beginPath();for(let i=0;i<8;i++){const m=i%2?w:l,b=i*Math.PI/4+.12;g.lineTo(x+Math.cos(b)*m,y+Math.sin(b)*m)}g.fill()};
+
+// Una fugaz va de (x0,y0) a (x1,y1), deja estela y polvo que se apaga. Sin estallido.
+function lanzar(x0,y0,x1,y1,dur,z,a=1,t=T){fugaces.push({x0,y0,x1,y1,dur,z,a,t})}
+function dibujarFugaz(f,dt){
+ const k=(T-f.t)/f.dur;if(k<0)return true;if(k>2.1)return false;
+ const e=v=>{v=lim(v,0,1);return 1-Math.pow(1-v,1.7)},h=e(k),b=e(Math.max(0,k*.8-.34)),P=v=>[f.x0+(f.x1-f.x0)*v,f.y0+(f.y1-f.y0)*v],[x,y]=P(h),[u,v]=P(b),al=f.a*lim(k*5,0,1)*(k>1?1-suave((k-1)/1.1):1);
+ const dx=x-u,dy=y-v,m=Math.hypot(dx,dy)||1,px=-dy/m,py=dx/m;
+ for(const[o,w,c,i]of[[0,.085,1,0],[-.06,.05,.5,.28],[.07,.045,.45,.16],[.025,.03,.6,.42],[-.1,.025,.3,.5]]){const A=u+dx*i,B=v+dy*i,O=o*f.z,w2=w*f.z,s=g.createLinearGradient(A,B,x,y);
+  s.addColorStop(0,'#a9c4dd00');s.addColorStop(.55,'#ffdfa84d');s.addColorStop(1,'#fff6df');g.globalAlpha=al*c;g.fillStyle=s;
+  g.beginPath();g.moveTo(A+px*O*1.6,B+py*O*1.6);g.quadraticCurveTo((A+x)/2+px*(O*1.5+w2),(B+y)/2+py*(O*1.5+w2),x+px*w2,y+py*w2);g.lineTo(x-px*w2,y-py*w2);g.quadraticCurveTo((A+x)/2+px*(O*1.5-w2),(B+y)/2+py*(O*1.5-w2),A+px*O*1.6,B+py*O*1.6);g.fill()}
+ const c=k<.85?1:1-suave((k-.85)/.5);if(c>0)estrella(LUZ,x,y,f.z,al*c);
+ if(f.z>34&&k<1&&dt)for(let i=0;i<2;i++)polvo.push({x:x+azar(-3,3),y:y+azar(-3,3),vy:azar(3,12),t:T,d:azar(.9,2.4),z:azar(4,10)});
+ return true}
+
+// ---------- El cielo de cada fecha ----------
+const sitio=()=>{ // centro y tamaño del espacio libre entre el texto y las montañas
+ if(ancha())return[W*.74,HZ*.58,Math.min(U,HZ*1.05)];
+ const d=$('deseo'),a=d.offsetTop+d.offsetHeight+10,b=HZ*.97;return[W*.5,(a+b)/2+4,Math.min(U,(b-a)/.27)]};
+// nombres de los planetas: siempre fuera de la luz y de los rayitos
+const letreros=()=>{const[x,y,u]=sitio();return fase===1?[['Júpiter',x+u*.03+6,y-u*.06-u*.043-10],['Marte',x+u*.27+6,y+u*.02-u*.037-10]]:fase===3?[['Venus',x-u*.115-28,y+6],['Marte',x+u*.125+28,y+6]]:[]};
+const rotulo=(t,x,y,a)=>{g.globalAlpha=a;g.fillStyle='#fff3d9';g.font='700 16px Sansita,Georgia,serif';g.textAlign='center';g.shadowColor='#050d22';g.shadowBlur=8;g.lineWidth=4;g.lineJoin='round';g.strokeStyle='#0a2440cc';g.strokeText(t,x,y);g.fillText(t,x,y);g.shadowBlur=0};
+const ESCENAS=[
+ (t,a)=>{const[x,y,u]=sitio(),r=u*.115,mx=x-u*.2,my=y-u*.03;
+  const s=g.createRadialGradient(mx,my,r*.8,mx,my,r*2.6);s.addColorStop(0,'#ffe6b855');s.addColorStop(1,'#fff0cf00');g.globalAlpha=a;g.fillStyle=s;g.fillRect(mx-r*3,my-r*3,r*6,r*6);
+  g.globalAlpha=a;g.drawImage(luna,mx-r/.92,my-r/.92,r*2/.92,r*2/.92);
+  estrella(LUZ,mx+r*1.95,my-r*.25,u*.13,a);estrella(ROJO,x+u*.27,y+u*.02,u*.11,a,'#ffb08a');
+  for(const l of letreros())rotulo(...l,a)},
+ (t,a)=>{if(!quieto||fugaces.length)return;const[x,y]=sitio();g.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const b=.25+i*.52,l=U*.14;lanzarFija(x+Math.cos(b)*l*.5,y+Math.sin(b)*l*.4,x+Math.cos(b)*l*1.7,y+Math.sin(b)*l,a)}},
+ (t,a)=>{const[x,y,u]=sitio(),p=quieto?1:.92+.08*Math.sin(T*1.6),k=suave(t/3.5),d=u*(.2-.155*k);
+  estrella(LUZ,x-d*.55,y+d*.1,u*.3*p,a);estrella(ROJO,x+d,y-d*.35,u*.12,a,'#ffb08a');
+  for(const l of letreros())rotulo(...l,a*suave(t-2.6))}
+];
+function lanzarFija(x0,y0,x1,y1,a){const s=g.createLinearGradient(x0,y0,x1,y1);s.addColorStop(0,'#8fe0d200');s.addColorStop(1,'#fffbe8');g.globalAlpha=a;g.strokeStyle=s;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();luz(LUZ,x1,y1,22,a)}
+function lluvia(){ // salen todas de un mismo punto, como las de verdad
+ const[x,y0]=sitio(),y=y0-U*.1,b=azar(-.15,Math.PI+.15),l=Math.min(W,U*1.5),a=azar(.06,.2),q=azar(.35,.62);
+ lanzar(x+Math.cos(b)*l*a,y+Math.sin(b)*l*a*.8,x+Math.cos(b)*l*(a+q),Math.min(y+Math.sin(b)*l*(a+q)*.8,HZ),azar(.8,1.3),azar(18,32),azar(.6,1))}
+
+// ---------- El 2027: cuatro fugaces lo dibujan, estrella por estrella ----------
+const DOS=[[.04,.27],[.2,.06],[.5,0],[.82,.08],[.95,.3],[.8,.54],[.42,.78],[0,1],[.5,1],[1,1]];
+const CERO=[[.5,0],[.14,.13],[0,.5],[.14,.87],[.5,1],[.86,.87],[1,.5],[.86,.13],[.5,0]],SIETE=[[0,0],[.5,0],[1,0],[.72,.36],[.5,.68],[.36,1]];
+let cifras=[];
+function colocarFin(){
+ const bajo=H<521&&ancha(),n=bajo?Math.min(W*.42,HZ*1.9):Math.min(W*.84,500,HZ*1.15),w=n/4.95,h=w*1.5,x0=bajo?W*.05:(W-n)/2,y0=bajo?HZ*.16:Math.max(HZ*.12,68);
+ cifras=[DOS,CERO,DOS,SIETE].map((d,i)=>{const p=d.map(([a,b])=>[x0+i*w*1.317+a*w,y0+b*h]);let l=0;const q=p.map((e,j)=>j?l+=Math.hypot(e[0]-p[j-1][0],e[1]-p[j-1][1]):0);return{p,q,l}});
+ $('fin').style.top=(bajo?y0:y0+h+Math.min(30,H*.034))+'px';caber($('fin'),HZ-4)}
+function dibujar2027(t){
+ cifras.forEach((C,i)=>{const k=quieto?1:lim((t-.3-i*.85)/1.25,0,1),m=C.l*(1-Math.pow(1-k,1.5));if(!k)return;let x,y;
+  g.globalAlpha=.62;g.strokeStyle='#ffe2a0';g.lineWidth=2;g.lineJoin='round';g.beginPath();g.moveTo(...C.p[0]);
+  for(let j=1;j<C.p.length;j++){const[a,b]=C.p[j-1],[u,v]=C.p[j],s=lim((m-C.q[j-1])/(C.q[j]-C.q[j-1]),0,1);if(s<=0)break;x=a+(u-a)*s;y=b+(v-b)*s;g.lineTo(x,y)}g.stroke();
+  C.p.forEach((p,j)=>{if(C.q[j]<=m+.1&&!(i===1&&j===8))estrella(LUZ,p[0],p[1],(28+(j*7+i*5)%4*5)*(quieto?1:.9+.14*Math.sin(T*1.5+j*2+i)),1)});
+  if(k<1&&x){estrella(LUZ,x,y,62,1);if(Math.random()<.8)polvo.push({x,y,vy:azar(4,14),t:T,d:azar(.8,2),z:azar(4,10)})}})}
+
+// ---------- Toques ----------
+const mostrar=(e,v)=>{e.classList.toggle('no',!v)};
+let ultimo=-9;
+$('cielo').addEventListener('click',e=>{
+ let x=e.clientX,y=e.clientY;if(!e.detail){y=H}
+ abrirSonido();if(fase&&fase<=DESEOS.length&&T-ultimo<2.3)return;ultimo=T; // no se salta un deseo por tocar dos veces
+ if(y>HZ){x=W*[.6,.35,.65][fase%3];y=HZ*.75}
+ y=Math.min(y,HZ*.85);const s=x<W/2?1:-1,l=Math.max(W,U)*.62;
+ const ir=(z,a)=>quieto||lanzar(x-s*-l*.62,y-l*.42,x+s*-l*.38,y+l*.26,1.15,z,a);
+ if(fase>DESEOS.length){if(T-tFase>5){ir(40,.9);sonar('e'+(1+(Math.random()*3|0)),.5)}return} // al final se pueden seguir lanzando
+ fase++;tFase=T;const i=fase;sonar(i>3?'fin':'e'+i);mostrar($('titulo'));mostrar($('deseo'));mostrar($('pista'));
+ if(i>DESEOS.length){fugaces=[];
+  setTimeout(()=>{if(fase===i){mostrar($('fin'),1);$('fin').removeAttribute('aria-hidden')}},quieto?300:4300);
+  setTimeout(()=>{if(fase===i)mostrar($('otra'),1)},quieto?600:5800);return}
+ ir(70,1);prox=T+1.5;
+ setTimeout(()=>{if(fase!==i)return;const d=$('deseo'),b=document.createElement('b'),p=document.createElement('span');b.textContent=DESEOS[i-1][0];p.textContent=DESEOS[i-1][1];d.replaceChildren(b,p);acomodar();mostrar(d,1)},quieto?500:1250);
+ setTimeout(()=>{if(fase===i){$('cuenta').textContent=PISTAS[i];mostrar($('pista'),1)}},2300)});
+$('otra').addEventListener('click',()=>{callar();fase=0;tFase=ultimo=T;fugaces=[];prox=T+1;mostrar($('fin'));$('fin').setAttribute('aria-hidden','true');mostrar($('otra'));mostrar($('titulo'),1);$('deseo').replaceChildren();$('cuenta').textContent=PISTAS[0];mostrar($('pista'),1);acomodar();$('cielo').focus({preventScroll:true})});
+
+// ---------- Cuadro a cuadro ----------
+function cuadro(ms){
+ requestAnimationFrame(cuadro);const dt=Math.min((ms-antes)/1000,.05);antes=ms;T+=dt;const t=T-tFase;
+ brillo+=([.3,.5,.72,.85,1][fase]-brillo)*(1-Math.exp(-dt*1.2));
+ g.setTransform(D,0,0,D,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.drawImage(fondo,0,0,W,H);g.drawImage(fondo2,0,0,W,H);g.globalAlpha=brillo;g.drawImage(via,0,0,W,H);
+ g.globalCompositeOperation='lighter';
+ for(const e of titilan)luz(LUZ,e.x,e.y,e.z*2,(quieto?.8:.35+.65*Math.pow(.5+.5*Math.sin(T*e.v+e.f),2))*(.55+.45*brillo));
+ if(fase<2&&fase===0&&T>prox&&!quieto){prox=T+azar(3.2,5);const s=Math.random()<.5?1:-1,x=W*(.5-s*.4),y=HZ*azar(.66,.82);lanzar(x,y,x+s*W*.55,y+HZ*.15,1.3,26,.75)}
+ if(fase===2&&T>prox&&!quieto){prox=T+azar(.14,.42);lluvia()}
+ fugaces=fugaces.filter(f=>dibujarFugaz(f,dt));
+ polvo=polvo.filter(p=>{const k=(T-p.t)/p.d;if(k>1)return false;p.y+=p.vy*dt;luz(LUZ,p.x,p.y,p.z,(1-k)*.8);return true});
+ g.globalCompositeOperation='source-over';veloA+=((fase>3||(fase&&t<(quieto?.5:1.25))?0:.88)-veloA)*(1-Math.exp(-dt*9));if(veloA>.01){g.globalAlpha=veloA;g.drawImage(velo,0,0,W,H)}g.globalCompositeOperation='lighter';
+ if(fase>0&&fase<4){const a=suave((t-(quieto?.5:1.3))/1);if(a){g.globalCompositeOperation='source-over';ESCENAS[fase-1](t,a)}}
+ if(fase>3){g.globalCompositeOperation='source-over';const s=g.createLinearGradient(0,0,0,HZ);s.addColorStop(0,'#050d2260');s.addColorStop(.6,'#050d22a0');s.addColorStop(1,'#050d2200');g.globalAlpha=suave(t/3);g.fillStyle=s;g.fillRect(0,0,W,HZ);g.globalCompositeOperation='lighter';dibujar2027(t)}
+ g.globalCompositeOperation='source-over';g.globalAlpha=1;g.drawImage(tierra,0,0,W,H);
+ // las ventanas de la casa respiran como una candela
+ const v=quieto?.5:.5+.2*Math.sin(T*1.3)+.12*Math.sin(T*3.1);g.globalCompositeOperation='lighter';for(const[x,y]of[[.097,.643],[.161,.643],[.234,.643]])luz(CALOR,caja.x+x*caja.w,caja.y+y*caja.h,caja.w*.13,v*.5)}
+
+// ---------- Sonido: arranca con el primer toque ----------
+const nombres=['fondo','e1','e2','e3','fin'],crudo=Object.fromEntries(nombres.map(n=>[n,fetch('sonido/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)]));
+let ac,vol,listos,sonando=[],mudo;
+const NIVEL=1.6;
+// iPhone en modo silencio: pedir sesión de reproducción; en iOS viejo, un audio mudo en bucle logra lo mismo
+function sesion(){
+ try{if(navigator.audioSession){navigator.audioSession.type='playback';return}}catch{}
+ if(!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return;
+ if(!mudo){const n=8000,b=new DataView(new ArrayBuffer(44+n)),t=(o,x)=>[...x].forEach((k,i)=>b.setUint8(o+i,k.charCodeAt(0)));
+  t(0,'RIFF');b.setUint32(4,36+n,true);t(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,8000,true);b.setUint32(28,8000,true);b.setUint16(32,1,true);b.setUint16(34,8,true);t(36,'data');b.setUint32(40,n,true);for(let i=0;i<n;i++)b.setUint8(44+i,128);
+  mudo=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));mudo.loop=true;mudo.setAttribute('playsinline','');mudo.setAttribute('x-webkit-airplay','deny')}
+ if(encendido())mudo.play().catch(()=>{})}
+const encendido=()=>$('son').getAttribute('aria-pressed')==='true';
+function abrirSonido(){
+ sesion();
+ if(ac){if(ac.state!=='running')ac.resume().catch(()=>{});return}
+ const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();vol=ac.createGain();vol.gain.value=encendido()?NIVEL:0;const tope=ac.createDynamicsCompressor();tope.threshold.value=-6;tope.ratio.value=12;vol.connect(tope);tope.connect(ac.destination);ac.resume().catch(()=>{});
+ listos={};for(const n of nombres)listos[n]=crudo[n].then(b=>b&&new Promise((si,no)=>ac.decodeAudioData(b,si,no))).catch(()=>null);
+ listos.fondo.then(b=>{if(!b)return;const f=ac.createBufferSource(),v=ac.createGain();f.buffer=b;f.loop=true;f.loopStart=.2;f.loopEnd=24.2;v.gain.setValueAtTime(0,ac.currentTime);v.gain.linearRampToValueAtTime(1,ac.currentTime+2);f.connect(v);v.connect(vol);f.start(0,.2)})}
+function sonar(n,v=1){abrirSonido();listos?.[n].then(b=>{if(!b)return;const f=ac.createBufferSource(),k=ac.createGain();k.gain.value=v;f.buffer=b;f.connect(k);k.connect(vol);f.start();sonando.push(f);f.onended=()=>sonando=sonando.filter(s=>s!==f)})}
+function callar(){sonando.forEach(f=>{try{f.stop()}catch{}});sonando=[]}
+$('son').addEventListener('click',()=>{$('son').setAttribute('aria-pressed',!encendido());abrirSonido();if(!encendido())mudo?.pause();if(vol)vol.gain.setTargetAtTime(encendido()?NIVEL:0,ac.currentTime,.05)});
+document.addEventListener('visibilitychange',()=>{if(ac)(document.hidden?ac.suspend():ac.resume()).catch(()=>{});if(mudo)document.hidden?mudo.pause():encendido()&&mudo.play().catch(()=>{})});
+
+function medir(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);U=Math.min(W,H*.62);if(!arte.naturalWidth)return;c.width=W*D;c.height=H*D;pintar()}
+let espera;addEventListener('resize',()=>{clearTimeout(espera);espera=setTimeout(medir,120)});
+arte.onload=()=>{medir();requestAnimationFrame(cuadro)};arte.src='imagen/noche.jpg';document.fonts?.ready.then(()=>fondo&&acomodar());
+}
+</script>
+</body>
+</html>
