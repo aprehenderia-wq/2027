@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 3112261828 -->
+<!-- 3112261836 -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -31,9 +31,10 @@ h1{top:11%;left:28px;right:28px;font-size:clamp(31px,8.6vw,52px);line-height:1.0
 #pista{left:24px;right:24px;bottom:max(26px,env(safe-area-inset-bottom));font-size:19px}
 #otra{position:absolute;white-space:nowrap;left:50%;transform:translateX(-50%);bottom:max(24px,env(safe-area-inset-bottom));min-height:46px;padding:6px 26px;border:0;border-radius:99px;background:#dcff70;color:#1b1638;font:700 17px Merienda,Georgia,serif;cursor:pointer;transition:opacity .8s,visibility .8s}
 #otra:focus-visible{outline:3px solid #fff;outline-offset:3px}
-#son{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:#0d0a2099;color:inherit;padding:11px;cursor:pointer}
+#son{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:#dcff70;color:#1b1638;padding:11px;cursor:pointer}
+#son[aria-pressed=false]{background:#0d0a20cc;color:#fbffe2;box-shadow:inset 0 0 0 2px #fbffe2}
 #son svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#son:focus-visible{outline:3px solid #dcff70}
+#son:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #son[aria-pressed=false] .on,#son[aria-pressed=true] .off{display:none}
 .no{opacity:0!important}
 button.no{visibility:hidden}
@@ -182,18 +183,36 @@ function cuadro(ms){
  g.globalAlpha=1}
 
 // ---------- Sonido: arranca con el primer toque ----------
-const crudo=['noche','n1','n3','n5','n6'].map(n=>fetch('sonido/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null));
-let ac,vol,listos,sonando=[];
-function abrirSonido(){
- if(ac){if(ac.state!=='running')ac.resume().catch(()=>{});return}
- const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();vol=ac.createGain();vol.gain.value=encendido()?1:0;vol.connect(ac.destination);ac.resume().catch(()=>{});
- listos=crudo.map(p=>p.then(b=>b&&new Promise((si,no)=>ac.decodeAudioData(b,si,no))).catch(()=>null));
- listos[0].then(b=>{if(!b)return;const f=ac.createBufferSource(),v=ac.createGain();f.buffer=b;f.loop=true;f.loopStart=.3;f.loopEnd=12.3;v.gain.setValueAtTime(0,ac.currentTime);v.gain.linearRampToValueAtTime(1,ac.currentTime+1.5);f.connect(v);v.connect(vol);f.start(0,.3)})}
+const pedir=n=>fetch('sonido/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status));
+const crudo=['noche','n1','n3','n5','n6'].map(n=>pedir(n).catch(()=>pedir(n)).catch(()=>null));
+// iPhone: el interruptor de silencio calla el audio web. "playback" lo evita desde iOS 17; antes, un audio vacío en bucle.
+const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+let ac,vol,listos,mudo,sonando=[];
 const encendido=()=>$('son').getAttribute('aria-pressed')==='true';
+function despertar(){ // siempre dentro de un toque
+ if(mudo&&encendido())mudo.play().catch(()=>{});
+ if(ac&&ac.state!=='running'){const p=ac.resume();p&&p.catch(()=>{})}}
+function abrirSonido(){
+ if(ac)return despertar();
+ const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+ if(navigator.audioSession){try{navigator.audioSession.type='playback'}catch{}}
+ else if(iOS){mudo=new Audio('data:audio/mpeg;base64,//MgxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIsQnAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxE8AAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMR2AAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yDEnQAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MixMQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yLE1wAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIsTXAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MixNcAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/8yLE1wAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==');mudo.loop=true;mudo.setAttribute('playsinline','');mudo.play().catch(()=>{})}
+ ac=new A();vol=ac.createGain();vol.gain.value=encendido()?1:0;vol.connect(ac.destination);
+ const u=ac.createBufferSource();u.buffer=ac.createBuffer(1,1,22050);u.connect(ac.destination);u.start(0); // desbloqueo en Safari
+ despertar();
+ listos=crudo.map(p=>p.then(b=>b&&new Promise((si,no)=>ac.decodeAudioData(b,si,no))).catch(()=>null));
+ listos[0].then(b=>{if(!b)return;const f=ac.createBufferSource(),v=ac.createGain();f.buffer=b;f.loop=true;f.loopStart=.3;f.loopEnd=12.3;v.gain.setValueAtTime(0,ac.currentTime);v.gain.linearRampToValueAtTime(1.7,ac.currentTime+1.2);f.connect(v);v.connect(vol);f.start(0,.3)})}
 function sonar(i){abrirSonido();listos?.[i].then(b=>{if(!b)return;const f=ac.createBufferSource();f.buffer=b;f.connect(vol);f.start();sonando.push(f)})}
 function callar(){sonando.forEach(f=>{try{f.stop()}catch{}});sonando=[]}
-$('son').addEventListener('click',()=>{$('son').setAttribute('aria-pressed',!encendido());if(vol)vol.gain.setTargetAtTime(encendido()?1:0,ac.currentTime,.05)});
-document.addEventListener('visibilitychange',()=>{if(ac)(document.hidden?ac.suspend():ac.resume()).catch(()=>{})});
+$('son').addEventListener('click',()=>{
+ // si todavía no suena nada, tocar el botón lo arranca; nunca lo silencia por error
+ if(encendido()&&!sonaba){abrirSonido();return}
+ $('son').setAttribute('aria-pressed',!encendido());abrirSonido();if(mudo&&!encendido())mudo.pause();
+ if(vol)vol.gain.setTargetAtTime(encendido()?1:0,ac.currentTime,.05)});
+// se mira antes de que el propio toque despierte el audio
+let sonaba=false,dedo=-9999;
+for(const t of['touchend','click'])document.addEventListener(t,e=>{if(t==='touchend'||e.timeStamp-dedo>700)sonaba=!!ac&&ac.state==='running';if(t==='touchend')dedo=e.timeStamp;if(ac)despertar()},true);
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){ac.suspend().catch(()=>{});mudo&&mudo.pause()}else despertar()});
 let espera;addEventListener('resize',()=>{clearTimeout(espera);espera=setTimeout(medir,120)});
 medir();document.fonts?.ready.then(ubicar);requestAnimationFrame(cuadro);
 }
