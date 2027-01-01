@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<!-- 3112261820 -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Luciérnagas para el 2027</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Tocá la oscuridad y encendé los deseos del bosque.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Amelia te hizo una tarjeta de Año Nuevo">
+<meta property="og:description" content="Tocá la oscuridad y encendé los deseos del bosque.">
+<meta property="og:url" content="https://aprehenderia-wq.github.io/2027/luciernagas/">
+<meta property="og:image" content="https://aprehenderia-wq.github.io/2027/luciernagas/vista-previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merienda:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{color-scheme:dark;position:relative;overflow:hidden;background:#0d0a20;color:#fbffe2;font:500 18px/1.4 Merienda,Georgia,serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas,#bosque{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bosque{background:none;border:0;cursor:pointer;touch-action:manipulation}
+#bosque:focus-visible{outline:3px solid #dcff70;outline-offset:-4px}
+h1,#deseo,#fin,#pista{position:absolute;pointer-events:none;text-align:center;text-wrap:balance;text-shadow:0 0 14px #0d0a20,0 1px 3px #0d0a20;transition:opacity .6s}
+h1{top:11%;left:28px;right:28px;font-size:clamp(31px,8.6vw,52px);line-height:1.08;font-weight:700}
+#deseo{width:min(84vw,440px);font-size:clamp(23px,6.3vw,34px);line-height:1.28;font-weight:700}
+#fin{left:26px;right:26px;margin:auto;max-width:480px}
+#fin h2{font-size:clamp(30px,8.4vw,44px);line-height:1.1;font-weight:700;margin-bottom:10px}
+#fin p{font-size:clamp(17px,4.6vw,22px);line-height:1.38}
+#pista{left:24px;right:24px;bottom:max(26px,env(safe-area-inset-bottom));font-size:19px}
+#otra{position:absolute;white-space:nowrap;left:50%;transform:translateX(-50%);bottom:max(24px,env(safe-area-inset-bottom));min-height:46px;padding:6px 26px;border:0;border-radius:99px;background:#dcff70;color:#1b1638;font:700 17px Merienda,Georgia,serif;cursor:pointer;transition:opacity .8s,visibility .8s}
+#otra:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#son{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:#0d0a2099;color:inherit;padding:11px;cursor:pointer}
+#son svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#son:focus-visible{outline:3px solid #dcff70}
+#son[aria-pressed=false] .on,#son[aria-pressed=true] .off{display:none}
+.no{opacity:0!important}
+button.no{visibility:hidden}
+@media(max-height:520px){h1{top:16px;left:64px;right:64px;font-size:28px}#deseo{font-size:22px}#fin h2{font-size:24px;margin-bottom:2px}#fin p{font-size:16px}#pista{bottom:12px}#otra{bottom:10px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<button id="bosque" aria-label="Tocar la oscuridad para encender luciérnagas"></button>
+<h1 id="titulo">Este bosque está lleno de deseos</h1>
+<p id="deseo" class="no" aria-live="polite"></p>
+<div id="fin" class="no" aria-hidden="true"><h2>¡Feliz Año Nuevo!</h2><p>Una lucecita sola alumbra poco. Juntas iluminan el bosque entero. Que en 2027 caminemos cerca y descubramos todo lo bueno que nos espera.</p></div>
+<p id="pista">Tocá la oscuridad</p>
+<button id="otra" class="no">Verla otra vez</button>
+<button id="son" aria-label="Sonido" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 9c1.5 2 1.5 4 0 6M19 6c3 4 3 8 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+<script>
+{
+// ---------- Textos ----------
+const DESEOS=[
+ 'Que te rodee gente que te haga brillar.',
+ 'Que tengás tiempo de descansar: hasta las luciérnagas se apagan un ratito.',
+ 'Que te animés a ir por donde nunca has ido.'
+];
+const PISTAS=['Tocá otro rincón','','Tocá una vez más'];
+
+const $=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d'),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const azar=(a,b)=>a+Math.random()*(b-a),serie=s=>()=>(s=(s*16807)%2147483647)/2147483647,lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lienzo=(w,h)=>{const k=document.createElement('canvas');k.width=w;k.height=h;return k};
+let W,H,D,E,oscuro,claro,mez,mx,caja=null;
+
+// ---------- El bosque, pintado dos veces: dormido y con luz ----------
+const NOCHE={luz:0,cielo:['#17123a','#2f2a63','#1a1540'],lejos:['#29245a','#211c4c'],tronco:'#151034',cerca:'#0b081c',suelo:'#0f0b27',hoja:['#130f30','#17123a','#0f0b28'],frente:'#080617'};
+const LUZ={luz:1,cielo:['#1c3a3f','#4f8a5c','#27503f'],lejos:['#3f7455','#356247'],tronco:'#6a5638',cerca:'#4d3d2e',suelo:'#24452b',hoja:['#3f8f45','#6cb24a','#2d7443'],frente:'#1d4a33'};
+function pintar(C){
+ const k=lienzo(W*D,H*D),q=k.getContext('2d'),r=serie(4242),L=C.luz;q.scale(D,D);
+ let s=q.createLinearGradient(0,0,0,H);s.addColorStop(0,C.cielo[0]);s.addColorStop(.52,C.cielo[1]);s.addColorStop(1,C.cielo[2]);q.fillStyle=s;q.fillRect(0,0,W,H);
+ const u=Math.min(W,H*.62),suelo=H*.77;
+ // tronco con raíces; x en la base, a = medio ancho, v = inclinación
+ const tronco=(x,y,a,v,col,det)=>{
+  const f=serie(Math.round(x*7+a*31)+99),lado=(t,z)=>[x+v*t+Math.sin(t*5+x)*a*.18+z*a*(1-.32*t+1.5*Math.pow(1-t,9)),y-(y+20)*t];
+  q.beginPath();for(let t=0;t<=1.001;t+=.04){const p=lado(t,-1);t?q.lineTo(...p):q.moveTo(...p)}for(let t=1;t>=-.001;t-=.04)q.lineTo(...lado(Math.max(t,0),1));q.closePath();q.fillStyle=col;q.fill();
+  if(!det)return;q.save();q.clip();
+  q.fillStyle=L?'#1f1a2c66':'#00000040';q.beginPath();for(let t=0;t<=1.001;t+=.04)q.lineTo(...lado(t,.15+.1*Math.sin(t*17)));for(let t=1;t>=-.001;t-=.04)q.lineTo(...lado(Math.max(t,0),2));q.fill();
+  for(let i=0;i<a*1.5;i++){const z=f()*2-1,t0=f(),l=.04+f()*.13;q.strokeStyle=L?(z<0?'#c9a86a66':'#2a1f2680'):'#3a326b38';q.lineWidth=1+f()*a*.05;q.beginPath();for(let j=0;j<5;j++)q.lineTo(...lado(t0+l*j/4,z+.05*Math.sin(j*2+i)));q.stroke()}
+  if(L)for(let i=0;i<a*4;i++){const t=Math.pow(f(),1.4)*.8,p=lado(t,-1+f()*f()*1.1);q.fillStyle=['#7fae3f','#5d9440','#a3c653'][i%3];q.beginPath();q.arc(p[0],p[1],1+f()*a*.09,0,7);q.fill()}
+  q.restore()};
+ for(let i=0;i<11;i++)tronco(W*(i+.2+r()*.7)/11,suelo-H*.05,u*(.008+r()*.012),(r()-.5)*u*.12,C.lejos[i%2]);
+ // neblina entre los árboles
+ s=q.createLinearGradient(0,H*.4,0,suelo);s.addColorStop(0,C.cielo[1]+'00');s.addColorStop(1,C.cielo[1]+'cc');q.fillStyle=s;q.fillRect(0,H*.4,W,suelo-H*.4);
+ for(const[x,a,v]of[[.29,.03,-.05],[.66,.036,.06],[.47,.018,.03]])tronco(W*x,suelo+H*.012,u*a,u*v,C.tronco,1);
+ // suelo ondulado
+ q.fillStyle=C.suelo;q.beginPath();q.moveTo(0,H);for(let x=0;x<=W+8;x+=8)q.lineTo(x,suelo+Math.sin(x/W*5+1)*H*.012+Math.sin(x/23)*2);q.lineTo(W+8,H);q.fill();
+ if(L)for(let i=0;i<420;i++){const y=suelo+H*.02+r()*(H-suelo);q.fillStyle=['#3a6b34','#4f8238','#1c3a2a'][i%3];q.beginPath();q.ellipse(r()*W,y,2+r()*6,1+r()*2,0,0,7);q.fill()}
+ // helecho: varias frondas arqueadas que salen de un punto
+ const fronda=(x,y,l,a,col)=>{const ex=x+Math.cos(a)*l,ey=y+Math.sin(a)*l*.7+l*.22,kx=x+Math.cos(a)*l*.45,ky=y+Math.sin(a)*l-l*.1,P=t=>[(1-t)*(1-t)*x+2*t*(1-t)*kx+t*t*ex,(1-t)*(1-t)*y+2*t*(1-t)*ky+t*t*ey];
+  q.fillStyle=q.strokeStyle=col;q.lineWidth=Math.max(1,l*.014);q.beginPath();q.moveTo(x,y);q.quadraticCurveTo(kx,ky,ex,ey);q.stroke();
+  for(let i=3;i<25;i++){const t=i/25,p=P(t),n=P(t+.02),d=Math.atan2(n[1]-p[1],n[0]-p[0]),m=l*.2*Math.sin(Math.PI*Math.min(1,t*.8+.2));for(const z of[-1,1]){const b=d+z*1.15,tx=p[0]+Math.cos(b)*m,ty=p[1]+Math.sin(b)*m+m*.12,o=l*.02;q.beginPath();q.moveTo(p[0]-Math.cos(d)*o,p[1]-Math.sin(d)*o);q.quadraticCurveTo((p[0]+tx)/2+Math.cos(d)*o,(p[1]+ty)/2+Math.sin(d)*o,tx,ty);q.lineTo(p[0]+Math.cos(d)*o,p[1]+Math.sin(d)*o);q.fill()}}};
+ const helecho=(x,y,l)=>{for(const i of[0,6,1,5,2,4,3])fronda(x,y,l*(.8+r()*.3),-Math.PI*(.08+.84*i/6)+(r()-.5)*.12,C.hoja[i%3])};
+ const hongo=(x,y,z)=>{q.fillStyle=L?'#f6e3cf':C.hoja[1];q.fillRect(x-z*.16,y-z*.8,z*.32,z*.8);q.fillStyle=L?'#ff6f7d':C.hoja[1];q.beginPath();q.ellipse(x,y-z*.75,z*.62,z*.55,0,Math.PI,0);q.fill();if(L){q.fillStyle='#ffd9d2';for(const[a,b]of[[-.28,.92],[.1,1.08],[.33,.88]]){q.beginPath();q.arc(x+a*z,y-b*z,z*.08,0,7);q.fill()}}};
+ for(const[x,y,l]of[[.16,.79,.2],[.56,.785,.15],[.83,.8,.21],[.38,.8,.17]])helecho(W*x,H*y,u*l);
+ for(const[x,y,z]of[[.27,.845,.05],[.32,.855,.034],[.72,.86,.045],[.665,.868,.03],[.5,.835,.03]])hongo(W*x,H*y,u*z);
+ tronco(W*.015,H*.9,u*.1,u*.05,C.cerca,1);tronco(W*1.01,H*.93,u*.13,-u*.06,C.cerca,1);
+ for(const[x,y,l]of[[.02,.94,.36],[.98,.95,.4],[.4,1.03,.3],[.7,1.05,.3]])helecho(W*x,H*y,u*l);
+ // hojas grandes que enmarcan arriba
+ const hoja=(x,y,l,a)=>{q.save();q.translate(x,y);q.rotate(a);q.fillStyle=C.frente;q.beginPath();q.moveTo(0,0);q.bezierCurveTo(l*.2,-l*.34,l*.7,-l*.26,l,0);q.bezierCurveTo(l*.7,l*.26,l*.2,l*.34,0,0);q.fill();if(L){q.fillStyle='#2f6b3d';q.beginPath();q.moveTo(0,0);q.bezierCurveTo(l*.2,-l*.34,l*.7,-l*.26,l,0);q.fill()}q.strokeStyle=L?'#9ccc5c':'#1c1745';q.lineWidth=1.3;q.beginPath();q.moveTo(0,0);q.lineTo(l*.96,0);for(let i=1;i<7;i++)for(const z of[-1,1]){q.moveTo(l*i/8,0);q.lineTo(l*(i/8+.13),z*l*.17*Math.sin(Math.PI*(i+1)/9))}q.stroke();q.restore()};
+ for(const[x,y,l,a]of[[-.03,-.01,.36,.95],[-.04,.03,.3,.35],[.12,-.03,.28,1.25],[1.03,-.01,.38,2.2],[1.04,.04,.31,2.75],[.86,-.03,.27,1.85]])hoja(W*x,H*y,u*l,a);
+ return k}
+
+// ---------- Luces ----------
+const punto=(col,n=64)=>{const k=lienzo(n,n),q=k.getContext('2d'),r=q.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);for(const[a,b]of col)r.addColorStop(a,b);q.fillStyle=r;q.fillRect(0,0,n,n);return k};
+const BICHO=punto([[0,'#ffffff'],[.1,'#fbffc4'],[.2,'#dcff70cc'],[.45,'#b4f04a38'],[1,'#b4f04a00']]);
+const HALO=punto([[0,'#ffffff'],[.35,'#ffffffc0'],[.7,'#ffffff40'],[1,'#ffffff00']],256);
+let grupos=[],P=[],fase=0,T=0,antes=0,tFin=0,ultimo=-9;
+const guia={x:.5,y:.56};
+
+function medir(){
+ W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);E=Math.min(D,1.5);c.width=W*D;c.height=H*D;
+ oscuro=pintar(NOCHE);claro=pintar(LUZ);mez=lienzo(W*E,H*E);mx=mez.getContext('2d');
+ ubicar();if(fase>DESEOS.length)numero()}
+const radio=()=>Math.min(W*.27,H*.17);
+
+// El deseo aparece junto a su grupo, del lado donde hay más campo
+function ubicar(){
+ caja=null;const G=grupos[grupos.length-1];if(!G||fase>DESEOS.length)return;
+ const d=$('deseo'),w=d.offsetWidth,h=d.offsetHeight,x=lim(G.x*W-w/2,16,W-w-16),R=radio()*.72,gy=G.y*H;
+ const y=lim(gy<H*.5?gy+R:gy-R-h,24,H-h-84);d.style.left=x+'px';d.style.top=y+'px';caja=[x-8,y-6,x+w+8,y+h+6]}
+
+function nacer(x,y,i){const a=azar(0,6.28),m=Math.sqrt(Math.random());return{g:i,x,y,dx:Math.cos(a)*m,dy:Math.sin(a)*m*.8,w1:azar(.25,.6),w2:azar(.25,.6),f:azar(0,6.28),b:azar(.9,1.7),z:azar(.75,1.25),n:T+azar(.05,.9),ox:0,oy:0,vx:0,vy:0,k:azar(1.4,2.6)}}
+function encender(x,y){
+ grupos.push({x:x/W,y:y/H,t:T});const i=grupos.length-1;for(let j=0;j<30;j++)P.push(nacer(x,y,i));
+ $('titulo').classList.add('no');const d=$('deseo');d.classList.add('no');
+ setTimeout(()=>{if(fase!==i+1)return;d.textContent=DESEOS[i];ubicar();d.classList.remove('no')},i?420:250);
+ $('pista').textContent=PISTAS[i]}
+
+// Las cifras se arman punto por punto
+const CIFRAS=['M5 30C5 0 50 0 50 29C50 54 5 66 5 96L52 96','M28 4C-2 4 -2 96 28 96C58 96 58 4 28 4','M5 30C5 0 50 0 50 29C50 54 5 66 5 96L52 96','M4 5L51 5C38 32 26 62 22 96'];
+const PUNTOS=CIFRAS.flatMap((d,n)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);const L=p.getTotalLength(),m=Math.round(L/3.9);return Array.from({length:m+1},(_,i)=>{const q=p.getPointAtLength(L*i/m);return[q.x+n*70-133+azar(-1.3,1.3),q.y-50+azar(-1.3,1.3)]})});
+function numero(){
+ const s=Math.min(W*.86,560,H*.75)/270,cy=Math.max(H*.27,s*50+18);P.forEach((p,i)=>{const q=PUNTOS[i%PUNTOS.length];p.tx=W/2+q[0]*s;p.ty=cy+q[1]*s});
+ $('fin').style.top=cy+s*50+Math.min(34,H*.045)+'px'}
+function final(){
+ tFin=T;caja=null;$('deseo').classList.add('no');$('pista').textContent='';
+ while(P.length<PUNTOS.length)P.push(nacer(azar(0,W),azar(H*.5,H),-1));
+ P.sort(()=>Math.random()-.5);P.forEach(p=>p.ret=azar(0,1.3));numero();
+ setTimeout(()=>{if(fase>DESEOS.length){$('fin').classList.remove('no');$('fin').removeAttribute('aria-hidden')}},quieto?300:2900);
+ setTimeout(()=>{if(fase>DESEOS.length)$('otra').classList.remove('no')},quieto?600:4600)}
+
+$('bosque').addEventListener('click',e=>{
+ let x=e.clientX,y=e.clientY;if(!e.detail){[x,y]=[[.5,.5],[.25,.3],[.75,.68],[.7,.25],[.3,.62]][fase%5];x*=W;y*=H}
+ if(fase>DESEOS.length){ // al final, un toque las espanta y vuelven solas
+  if(!quieto)for(const p of P){const a=p.x-x,b=p.y-y,m=Math.hypot(a,b)+1,f=900*Math.exp(-m/90);p.vx+=a/m*f;p.vy+=b/m*f}return}
+ if(T-ultimo<.8)return;ultimo=T;fase++;sonar(fase);
+ fase>DESEOS.length?final():encender(lim(x,W*.1,W*.9),lim(y,H*.1,H*.88))});
+$('otra').addEventListener('click',()=>{callar();grupos=[];P=[];fase=0;caja=null;ultimo=T;$('fin').classList.add('no');$('fin').setAttribute('aria-hidden','true');$('otra').classList.add('no');$('deseo').textContent='';$('titulo').classList.remove('no');$('pista').textContent='Tocá la oscuridad';$('bosque').focus({preventScroll:true})});
+
+// ---------- Cuadro a cuadro ----------
+const suave=v=>{v=lim(v,0,1);return v*v*(3-2*v)};
+function cuadro(ms){
+ requestAnimationFrame(cuadro);const dt=Math.min((ms-antes)/1000,.05);antes=ms;T+=dt;
+ const fin=fase>DESEOS.length,tf=fin?T-tFin:0,R=radio(),t=quieto?0:T;
+ g.setTransform(D,0,0,D,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.drawImage(oscuro,0,0,W,H);
+ // la luz de cada grupo deja ver el bosque pintado con luz
+ if(grupos.length){
+  mx.setTransform(E,0,0,E,0,0);mx.globalCompositeOperation='source-over';mx.clearRect(0,0,W,H);
+  grupos.forEach((G,i)=>{const s=suave((T-G.t)/1.4),r=R*2.5*(.45+.55*s);mx.globalAlpha=s*(i===grupos.length-1&&!fin?.95:.55)*(.93+.07*Math.sin(t*1.7+i*2))*(fin?1-.6*suave(tf/2):1);mx.drawImage(HALO,G.x*W-r,G.y*H-r,r*2,r*2)});
+  if(fin){const s=suave((tf-.8)/2.6);mx.globalAlpha=.95*s;mx.fillStyle='#fff';mx.fillRect(0,0,W,H)}
+  mx.globalAlpha=1;mx.globalCompositeOperation='source-in';mx.drawImage(claro,0,0,W,H);g.drawImage(mez,0,0,W,H);
+  // penumbra detrás de las cifras y del cierre, para que se lean
+  if(fin){g.globalAlpha=suave(tf/2.5);const s=g.createLinearGradient(0,0,0,H);s.addColorStop(0,'#0d0a2040');s.addColorStop(.3,'#0d0a208c');s.addColorStop(.62,'#0d0a209c');s.addColorStop(.82,'#0d0a2000');g.fillStyle=s;g.fillRect(0,0,W,H)}
+ }
+ g.globalCompositeOperation='lighter';
+ const pinta=(x,y,a,z)=>{g.globalAlpha=lim(a,0,1);g.drawImage(BICHO,x-z/2,y-z/2,z,z)};
+ if(!fase){const x=guia.x*W+Math.sin(t*.7)*14,y=guia.y*H+Math.sin(t*1.1)*9;pinta(x,y,.35+.65*(quieto?1:Math.pow(.5+.5*Math.sin(t*2.4),2)),46)}
+ const tam=lim(W*.062,22,34);
+ for(const p of P){
+  if(T<p.n)continue;const v=fin&&tf>p.ret;let X,Y,k;
+  if(v){X=p.tx+Math.sin(t*p.w1*3+p.f)*1.1;Y=p.ty+Math.cos(t*p.w2*3+p.f)*1.1;k=Math.min(3.2,.5+(tf-p.ret)*1.3);
+   const lejos=Math.min(1,Math.hypot(X-p.x,Y-p.y)/160);if(!quieto){X+=Math.sin(T*1.6+p.f)*60*lejos;Y+=Math.cos(T*1.9+p.f)*40*lejos}}
+  else{const G=grupos[p.g]||{x:p.x/W,y:p.y/H};X=G.x*W+(p.dx+.32*Math.sin(t*p.w1+p.f))*R;Y=G.y*H+(p.dy+.32*Math.cos(t*p.w2+p.f*2))*R;k=p.k}
+  k=quieto?9:k;p.x+=(X-p.x)*(1-Math.exp(-dt*k));p.y+=(Y-p.y)*(1-Math.exp(-dt*k));
+  p.vx*=Math.exp(-dt*3);p.vy*=Math.exp(-dt*3);p.ox=(p.ox+p.vx*dt)*Math.exp(-dt*1.5);p.oy=(p.oy+p.vy*dt)*Math.exp(-dt*1.5);
+  const x=p.x+p.ox,y=p.y+p.oy,pul=quieto?.8:Math.pow(.5+.5*Math.sin(T*p.b+p.f*3),2),junto=v?suave((tf-p.ret)/2.5):0;
+  let a=(.18+.82*pul)*(1-junto)+(.72+.28*pul)*junto;a*=Math.min(1,(T-p.n)*2);
+  if(caja&&x>caja[0]&&x<caja[2]&&y>caja[1]&&y<caja[3])a*=.16;
+  pinta(x,y,a,tam*p.z*(1-.22*junto))}
+ g.globalAlpha=1}
+
+// ---------- Sonido: arranca con el primer toque ----------
+const crudo=['noche','n1','n3','n5','n6'].map(n=>fetch('sonido/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null));
+let ac,vol,listos,sonando=[];
+function abrirSonido(){
+ if(ac){if(ac.state!=='running')ac.resume().catch(()=>{});return}
+ const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();vol=ac.createGain();vol.gain.value=encendido()?1:0;vol.connect(ac.destination);ac.resume().catch(()=>{});
+ listos=crudo.map(p=>p.then(b=>b&&new Promise((si,no)=>ac.decodeAudioData(b,si,no))).catch(()=>null));
+ listos[0].then(b=>{if(!b)return;const f=ac.createBufferSource(),v=ac.createGain();f.buffer=b;f.loop=true;f.loopStart=.3;f.loopEnd=12.3;v.gain.setValueAtTime(0,ac.currentTime);v.gain.linearRampToValueAtTime(1,ac.currentTime+1.5);f.connect(v);v.connect(vol);f.start(0,.3)})}
+const encendido=()=>$('son').getAttribute('aria-pressed')==='true';
+function sonar(i){abrirSonido();listos?.[i].then(b=>{if(!b)return;const f=ac.createBufferSource();f.buffer=b;f.connect(vol);f.start();sonando.push(f)})}
+function callar(){sonando.forEach(f=>{try{f.stop()}catch{}});sonando=[]}
+$('son').addEventListener('click',()=>{$('son').setAttribute('aria-pressed',!encendido());if(vol)vol.gain.setTargetAtTime(encendido()?1:0,ac.currentTime,.05)});
+document.addEventListener('visibilitychange',()=>{if(ac)(document.hidden?ac.suspend():ac.resume()).catch(()=>{})});
+let espera;addEventListener('resize',()=>{clearTimeout(espera);espera=setTimeout(medir,120)});
+medir();document.fonts?.ready.then(ubicar);requestAnimationFrame(cuadro);
+}
+</script>
+</body>
+</html>
