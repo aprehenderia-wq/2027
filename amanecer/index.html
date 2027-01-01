@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 3112261828 -->
+<!-- 3112261835 -->
 <html lang="es-CR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Primer amanecer de 2027</title>
@@ -194,16 +194,28 @@ function birds(t){const a=ss(.60,.68,p),z=Math.min(W,700)/390;$('birds').style.o
 
 // Sonido: olas, aves y acordes crecen con el sol; cada deseo trae sus notas. Empieza al primer toque.
 const A={on:true,b:{},g:{}},names=['olas','aves','acordes','nota'],raw=names.map(k=>fetch(k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null));
-async function sound(){if(A.c){if(A.on&&!document.hidden)A.c.resume();return}
- const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=A.c=new C();A.m=c.createGain();A.m.gain.value=A.on?1:0;const lim=c.createDynamicsCompressor();lim.threshold.value=-8;A.m.connect(lim);lim.connect(c.destination);c.resume();
+// iPhone: con el interruptor en silencio, Web Audio se calla salvo que la sesión sea de reproducción.
+// Los iPhone sin navigator.audioSession lo logran con un audio vacío que suena de fondo.
+const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,VOL=1.7;
+function silentSwitch(){try{if(navigator.audioSession){navigator.audioSession.type='playback';return}}catch{}
+ if(!iOS)return;if(!A.el){const n=8000,v=new DataView(new ArrayBuffer(44+n)),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt()));
+  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);
+  A.el=new Audio(URL.createObjectURL(new Blob([v.buffer],{type:'audio/wav'})));A.el.loop=true;A.el.setAttribute('playsinline','')}
+ if(A.el.paused)A.el.play().catch(()=>{})}
+const wake=()=>{if(A.c&&A.c.state!=='running')A.c.resume().catch(()=>{})};
+async function sound(){if(!A.on||document.hidden)return;silentSwitch();if(A.c){wake();return}
+ const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=A.c=new C();A.m=c.createGain();A.m.gain.value=VOL;const lim=c.createDynamicsCompressor();lim.threshold.value=-8;A.m.connect(lim);lim.connect(c.destination);wake();
  await Promise.all(names.map(async(k,i)=>{const d=await raw[i];if(!d)return;const b=A.b[k]=await new Promise((y,n)=>c.decodeAudioData(d,y,n)).catch(()=>null);if(!b||k==='nota')return;
   const o=c.createBufferSource(),g=A.g[k]=c.createGain();o.buffer=b;o.loop=true;o.loopEnd=Math.min(28,b.duration);g.gain.value=0;o.connect(g);g.connect(A.m);o.start()}));A.ready=true;mix()}
 function mix(){if(!A.ready)return;const n=A.c.currentTime,v={olas:1-.5*ss(.3,1,p),aves:ss(.2,.75,p),acordes:.25+.75*ss(.1,1,p)};for(const k in A.g)A.g[k].gain.setTargetAtTime(v[k],n,.5)}
 const tunes=[[74],[69,74],[71,74,78],[73,76,81],[74,78,81,86]];
 function chime(i){if(!A.ready||!A.b.nota)return;tunes[i].forEach((m,j)=>{const o=A.c.createBufferSource(),g=A.c.createGain();o.buffer=A.b.nota;o.playbackRate.value=2**((m-74)/12);g.gain.value=.55;o.connect(g);g.connect(A.m);o.start(A.c.currentTime+j*.34)})}
-$('snd').addEventListener('click',()=>{A.on=!A.on;$('snd').setAttribute('aria-pressed',A.on);sound();A.m&&A.m.gain.setTargetAtTime(A.on?1:0,A.c.currentTime,.15)});
-for(const k of['pointerup','keydown'])s.addEventListener(k,sound);
-document.addEventListener('visibilitychange',()=>{if(A.c)document.hidden?A.c.suspend():A.on&&A.c.resume()});
+// El botón solo silencia si ya se oía; si aún no sonaba, lo enciende.
+let heard=false;$('snd').addEventListener('pointerdown',()=>heard=!!A.ready&&A.c.state==='running');
+$('snd').addEventListener('click',e=>{if(!e.detail)heard=!!A.ready;A.on=!(A.on&&heard);$('snd').setAttribute('aria-pressed',A.on);sound();if(!A.on)A.el?.pause();A.m&&A.m.gain.setTargetAtTime(A.on?VOL:0,A.c.currentTime,.15)});
+// Safari solo acepta ciertos gestos (al soltar el dedo), así que se intenta en todos hasta que suene.
+for(const k of['touchend','pointerup','click','keydown'])document.addEventListener(k,e=>{if(!e.target.closest?.('#snd'))sound()},{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(!A.c)return;if(document.hidden){A.c.suspend();A.el?.pause()}else if(A.on){wake();A.el?.play().catch(()=>{})}});
 
 const msgs=[...$('msg').children],cuts=[.05,.30,.60,.87];
 function size(){W=s.clientWidth;H=s.clientHeight;numbers();palm($('p0'),0);palm($('p1'),1);$('birds').setAttribute('viewBox',`0 0 ${W} ${H}`);canvasSize();dirty=true}
